@@ -15,7 +15,7 @@ final class Bundle
 
     public const PERMISSIONS = ['workspace.read', 'workspace.write', 'terminal', 'network', 'clipboard'];
 
-    public const CONTRIBUTES = ['commands', 'keybindings', 'themes', 'iconThemes', 'languages', 'snippets', 'configuration', 'viewsContainers', 'views'];
+    public const CONTRIBUTES = ['commands', 'keybindings', 'themes', 'iconThemes', 'languages', 'snippets', 'configuration', 'viewsContainers', 'views', 'languageServers', 'completions'];
 
     public const ACTIVATION = ['onStartup', 'onCommand', 'onLanguage', 'onFileOpen', 'onSave', 'onView'];
 
@@ -154,6 +154,29 @@ final class Bundle
             }
             if (is_array($v) && isset($v['type']) && ! in_array($v['type'], ['tree', 'html'], true)) {
                 $fail('A view type is "tree" or "html".');
+            }
+        }
+        foreach ((array) ($m['contributes']['languageServers'] ?? []) as $s) {
+            if (! is_array($s) || trim((string) ($s['language'] ?? '')) === '') {
+                $fail('Each contributes.languageServers entry needs a language (as shown in the status bar, for example "PHP").');
+            }
+            if (! preg_match('#^[A-Za-z0-9._@/-]{1,80}$#', (string) ($s['command'] ?? ''))) {
+                $fail('A language server command is a program name without spaces or shell characters (put the arguments in args).');
+            }
+            if (! in_array('terminal', (array) ($m['permissions'] ?? []), true)) {
+                $fail('An extension with a language server must ask for the "terminal" permission, because it starts a program.');
+            }
+            if (isset($s['args']) && (! is_array($s['args']) || array_filter($s['args'], fn ($a) => ! is_string($a)))) {
+                $fail('A language server args is a list of strings.');
+            }
+        }
+        foreach ((array) ($m['contributes']['completions'] ?? []) as $c) {
+            if (! is_array($c) || trim((string) ($c['language'] ?? '')) === '') {
+                $fail('Each contributes.completions entry needs a language ("*" for all).');
+            }
+            $p = is_array($c) ? ($c['path'] ?? null) : null;
+            if ($p === null || ! isset($files[$p])) {
+                $fail('contributes.completions points to "'.(string) $p.'", which is not in the package.');
             }
         }
         foreach (['themes', 'iconThemes', 'snippets'] as $point) {

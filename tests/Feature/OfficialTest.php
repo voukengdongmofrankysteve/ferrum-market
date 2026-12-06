@@ -32,14 +32,16 @@ class OfficialTest extends TestCase
 
         $r = Official::sync(null, true);
         $this->assertSame(['published' => count($files), 'skipped' => 0, 'failed' => 0], $r);
-        $this->assertSame(count($files), Extension::count());
+        // An extension can have several versions on disk; each is one release of one extension.
+        $names = count(array_unique(array_map(fn ($f) => preg_replace('/-\d+\.\d+\.\d+\.fext$/', '', basename($f)), $files)));
+        $this->assertSame($names, Extension::count());
         $this->assertTrue((bool) Publisher::where('slug', 'vyloxi')->first()->verified);
 
         // A second run has nothing new: each version is skipped, not duplicated.
         $again = Official::sync(null, true);
         $this->assertSame(0, $again['published']);
         $this->assertSame(count($files), $again['skipped']);
-        $this->assertSame(count($files), Extension::count());
+        $this->assertSame($names, Extension::count());
     }
 
     public function test_catalog_search_and_download_work_for_official_packages(): void

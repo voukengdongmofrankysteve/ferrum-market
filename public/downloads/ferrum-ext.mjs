@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline/promises';
 const DEFAULT_SERVER = 'https://ferrum.vyloxi.com';
 const CATEGORIES = ['Themes', 'Languages', 'Snippets', 'Formatters', 'Linters', 'Git', 'AI', 'Tools', 'Productivity', 'Other'];
 const PERMISSIONS = ['workspace.read', 'workspace.write', 'terminal', 'network', 'clipboard'];
-const CONTRIBUTES = ['commands', 'keybindings', 'themes', 'iconThemes', 'languages', 'snippets', 'configuration', 'viewsContainers', 'views'];
+const CONTRIBUTES = ['commands', 'keybindings', 'themes', 'iconThemes', 'languages', 'snippets', 'configuration', 'viewsContainers', 'views', 'languageServers', 'completions'];
 const ACTIVATION = ['onStartup', 'onCommand', 'onLanguage', 'onFileOpen', 'onSave', 'onView'];
 const MAX_BYTES = 1_500_000;
 const MAX_FILES = 200;
@@ -65,6 +65,16 @@ export function checkManifest(m, files) {
   for (const l of c.languages ?? []) {
     if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(l?.id ?? '')) bad('Each contributes.languages entry needs an id of lower case letters, digits and dashes.');
     if (l?.grammar && !files[l.grammar]) bad(`contributes.languages grammar points to "${l.grammar}", which is not in the package.`);
+  }
+  for (const l of c.languageServers ?? []) {
+    if (!String(l?.language ?? '').trim()) bad('Each contributes.languageServers entry needs a language (as shown in the status bar, for example "PHP").');
+    if (!/^[A-Za-z0-9._@\/-]{1,80}$/.test(l?.command ?? '')) bad('A language server command is a program name without spaces or shell characters (put the arguments in args).');
+    if (!(m.permissions ?? []).includes('terminal')) bad('An extension with a language server must ask for the "terminal" permission, because it starts a program.');
+    if (l?.args !== undefined && !(Array.isArray(l.args) && l.args.every((x) => typeof x === 'string'))) bad('A language server args is a list of strings.');
+  }
+  for (const l of c.completions ?? []) {
+    if (!String(l?.language ?? '').trim()) bad('Each contributes.completions entry needs a language ("*" for all).');
+    if (!l?.path || !files[l.path]) bad(`contributes.completions points to "${l?.path}", which is not in the package.`);
   }
   const boxes = c.viewsContainers ?? [];
   if (boxes.length > 3) bad('contributes.viewsContainers can have 3 entries at most.');
