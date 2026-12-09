@@ -28,7 +28,7 @@ class AuthController extends Controller
         Auth::login($user);
         $r->session()->regenerate();
 
-        return redirect()->route('account')->with('ok', 'Welcome to the Ferrum Marketplace.');
+        return redirect()->intended(route('account'))->with('ok', 'Welcome to the Ferrum Marketplace.');
     }
 
     public function loginForm()

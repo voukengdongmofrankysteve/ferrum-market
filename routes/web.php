@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminAiController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ConnectController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/connect', [ConnectController::class, 'show'])->name('connect');
+    Route::post('/connect', [ConnectController::class, 'decide'])->middleware('throttle:auth')->name('connect.decide');
+    Route::get('/connect/done', [ConnectController::class, 'done'])->name('connect.done');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::post('/account/publishers', [AccountController::class, 'createPublisher'])->name('publishers.store');

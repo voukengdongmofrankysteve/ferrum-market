@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\ConnectController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
@@ -13,6 +14,8 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
 
     Route::post('auth/register', [ApiController::class, 'register'])->middleware(['throttle:auth', 'throttle:signup']);
     Route::post('auth/login', [ApiController::class, 'login'])->middleware('throttle:auth');
+    Route::post('connect/start', [ConnectController::class, 'start'])->middleware('throttle:auth');
+    Route::post('connect/poll', [ConnectController::class, 'poll'])->middleware('throttle:240,1');
     Route::get('me', [ApiController::class, 'me']);
     Route::post('publishers', [ApiController::class, 'createPublisher']);
     Route::post('publish', [ApiController::class, 'publish'])->middleware('throttle:publish');

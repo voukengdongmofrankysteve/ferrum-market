@@ -63,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
         try {
-            if (! Schema::hasTable('ai_usages')) {
+            if (! Schema::hasTable('ai_usages') || ! Schema::hasTable('device_links')) {
                 Artisan::call('migrate', ['--force' => true]);
             }
         } catch (Throwable $e) {
