@@ -8,6 +8,8 @@ use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/marketplace', [PageController::class, 'marketplace'])->name('marketplace');
+Route::get('/download/{kind?}', [PageController::class, 'download'])->where('kind', '[a-z]+')->name('download');
 Route::get('/extensions', [PageController::class, 'browse'])->name('browse');
 Route::get('/extensions/{publisher}.{name}', [PageController::class, 'show'])
     ->where(['publisher' => '[a-z0-9-]+', 'name' => '[a-z0-9-]+'])->name('extension');

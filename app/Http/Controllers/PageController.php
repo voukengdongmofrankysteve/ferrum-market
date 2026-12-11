@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Releases;
 use App\Models\Extension;
 use App\Models\Publisher;
 use App\Models\Review;
@@ -17,7 +18,26 @@ use InvalidArgumentException;
 
 class PageController extends Controller
 {
+    /** The page that presents the editor. */
     public function home()
+    {
+        return view('pages.landing', [
+            'release' => Releases::latest(),
+            'stats' => Catalog::stats(),
+            'fullTitle' => 'Ferrum, a fast code editor with a Rust core',
+            'description' => 'Download Ferrum, a fast code editor with a Rust core: AI agent, Git, terminal, debugger and an extension marketplace.',
+        ]);
+    }
+
+    /** Sends the visitor to the newest file of the kind they asked for. */
+    public function download(string $kind = 'windows')
+    {
+        abort_unless(isset(Releases::FILES[$kind]), 404);
+
+        return redirect()->away(Releases::latest()['files'][$kind]['url'] ?? Releases::PAGE);
+    }
+
+    public function marketplace()
     {
         return view('pages.home', [
             'top' => Catalog::search('', '', 'installs', 8),
@@ -99,7 +119,7 @@ class PageController extends Controller
 
     public function sitemap()
     {
-        $urls = [url('/'), route('browse'), route('docs')];
+        $urls = [url('/'), route('marketplace'), route('browse'), route('docs')];
         foreach (array_keys(config('docs.pages')) as $s) {
             $urls[] = route('docs', $s);
         }

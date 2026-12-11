@@ -53,7 +53,7 @@ class MarketplaceTest extends TestCase
 
     public function test_pages_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Make Ferrum yours');
+        $this->get('/marketplace')->assertOk()->assertSee('Make Ferrum yours');
         $this->get('/extensions')->assertOk();
         $this->get('/docs')->assertOk()->assertSee('Extensions overview');
         foreach (array_keys(config('docs.pages')) as $slug) {

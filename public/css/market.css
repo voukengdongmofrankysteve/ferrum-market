@@ -135,3 +135,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wr
 .ai-in { background: var(--raised); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; max-width: 200px; }
 .ai-table td:first-child { color: var(--dim); width: 160px; }
 form.form { max-width: 880px; }
+
+/* the page that presents the editor */
+.land h1 { font-size: 48px; }
+.getit { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn.big { padding: 13px 28px; font-size: 17px; }
+.land .stats { margin-top: 16px; }
+.others { display: flex; gap: 6px 18px; justify-content: center; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; }
+.land .hint { margin: 8px 0 0; }
+.shot { display: block; width: 100%; height: auto; margin: 34px auto 0; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5); }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.features div { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px 18px; }
+.features h3 { margin-top: 14px; } .features p { color: var(--dim); margin-top: 0; }
+@media (max-width: 720px) { .land h1 { font-size: 32px; } .features { grid-template-columns: 1fr; } }
